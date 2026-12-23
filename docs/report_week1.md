@@ -1,5 +1,7 @@
 # Week 1 Report: Sudoku with Dancing Links
 
+**GitHub repository:** [killerqueen-lab/dlx-sudoku-solver](https://github.com/killerqueen-lab/dlx-sudoku-solver)
+
 ## 1. General introduction
 
 This project applies Donald Knuth's Dancing Links (DLX) implementation of
@@ -135,11 +137,48 @@ The node's neighbor pointers are retained while it is unlinked. Thus
 for where the node belonged. Reverse-order restoration is important because
 later covers can temporarily remove nodes affected by earlier covers.
 
-The concrete failed-R2 branch and successful `{R1, R4, R5}` branch are shown
-in the [Knuth matrix hand trace](../tests/hand_trace.md). The Sudoku
-large-scale case and edge-case traces are summarized in
-[`benchmarks.md`](../tests/benchmarks.md) and
-[`edge_cases.md`](../tests/edge_cases.md).
+### 5.1 Hand-trace input
+
+The following is the 6 x 7 exact-cover matrix used by the unit test. `X`
+means that a row covers a column.
+
+| Row | A | B | C | D | E | F | G |
+|---|---|---|---|---|---|---|---|
+| R1 |  |  | X |  | X | X |  |
+| R2 | X |  |  | X |  |  | X |
+| R3 |  | X | X |  |  | X |  |
+| R4 | X |  |  | X |  |  |  |
+| R5 |  | X |  |  |  |  | X |
+| R6 |  |  |  | X | X |  | X |
+
+The initial column sizes are `A=2, B=2, C=2, D=3, E=2, F=2, G=3`.
+The implementation scans headers left-to-right and chooses A among the
+minimum-size columns.
+
+### 5.2 Hand-trace search and rollback
+
+| Step | Action | Remaining primary-column sizes | Outcome |
+|---:|---|---|---|
+| 1 | Choose A; try R2. Cover A, then D and G from R2. | B=1, C=2, E=1, F=2 | Conflicting rows R5 and R6 are removed from affected column lists. |
+| 2 | Choose B (first minimum); select R3. Cover B, C, and F. | E=0 | No row can satisfy E, so this branch fails. |
+| 3 | Return from the R2 branch. Uncover G, D, and A in reverse order. | A=2, B=2, C=2, D=3, E=2, F=2, G=3 | The original matrix state is restored. |
+| 4 | Try R4 for A. Cover A and D. | B=2, C=2, E=1, F=2, G=1 | The conflicts remove R2 and R6; E has the smallest size. |
+| 5 | Select R1 for E. Cover E, C, and F. | B=1, G=1 | R3 is removed because it also uses C and F. |
+| 6 | Select R5 to cover B and G. | No primary columns remain | A solution is found. |
+
+The successful rows cover every column exactly once:
+
+| Selected row | Covered columns |
+|---|---|
+| R4 | A, D |
+| R1 | C, E, F |
+| R5 | B, G |
+| **Union** | **A, B, C, D, E, F, G** |
+
+Therefore the exact cover is `{R1, R4, R5}`. The unit test sorts the returned
+row IDs and compares them with `{1, 4, 5}`, matching this hand trace. The
+standalone [hand-trace notes](../tests/hand_trace.md) contain the same
+worked example.
 
 ## 6. Complexity analysis
 
@@ -172,17 +211,79 @@ matrix.
 | Sudoku exact-cover model | Implemented using 729 canonical `(cell,digit)` candidates and the 324 cell/row-digit/column-digit/box-digit constraints. Clue-incompatible candidates are omitted for each puzzle. |
 | DLX linked structure and cover/uncover | Implemented in the core with circular row/column links, size counts, reversible pointer updates, and primary/secondary headers. |
 | Algorithm X solution search | Implemented recursively using the smallest active primary column; supports a maximum solution count. |
-| At least five puzzles and performance statistics | Six Sudoku inputs are benchmarked. Each prints solutions found, elapsed microseconds, guesses, and backtracks. See the recorded values in [benchmarks.md](../tests/benchmarks.md). |
-| Step-by-step covering explanation | Explained above and demonstrated with state tables in [hand_trace.md](../tests/hand_trace.md). |
+| At least five puzzles and performance statistics | Six Sudoku inputs are benchmarked. Results are tabulated below with solutions, time, guesses, and backtracks. |
+| Step-by-step covering explanation | Explained above and demonstrated in the hand-trace tables in this report. |
 | Complexity discussion | Included above, distinguishing O(1) pointer changes from O(q) traversal of affected nodes and exponential worst-case search. |
 | Hand-traceable example | Knuth's 6 x 7 matrix is hand-traced and compared to the unit test's `{R1, R4, R5}` result. |
 | Large-scale input | AI Escargot is solved with measured time and search counters. |
-| Edge cases | All-empty multi-solution grid, duplicate clues, invalid character, wrong-length handling, and N=3 unsatisfiable N-Queens are documented in [edge_cases.md](../tests/edge_cases.md). |
+| Edge cases | All-empty multi-solution grid, duplicate clues, invalid character, wrong-length handling, and N=3 unsatisfiable N-Queens are tabulated below. |
 | N-Queens bonus | Implemented with the same DLX core and secondary diagonal constraints; counts are benchmarked for N=4, 8, 10, and 12. |
 | Source and build/run instructions | Source is split under `src/`; the VS Code MSVC task builds into `build\`. See the root [README](../README.md). |
 
 The written AI usage log is intentionally not included in this report or
 repository changes, as it is to be completed separately.
+
+### 7.1 Sudoku benchmark data and results
+
+The executable searches up to two solutions per board. A result of one means
+the puzzle is unique; two means the solver found multiple solutions and
+stopped at the cap. Timings below were measured on the MSVC C++17 build on
+2026-12-23 and are machine-dependent.
+
+| Puzzle | Solutions found | Time (us) | Guesses | Backtracks |
+|---|---:|---:|---:|---:|
+| Easy | 1 (unique) | 420 | 81 | 81 |
+| Medium | 1 (unique) | 454 | 81 | 81 |
+| Hard | 1 (unique) | 407 | 81 | 81 |
+| Expert | 1 (unique) | 425 | 81 | 81 |
+| AI Escargot | 1 (unique) | 613 | 1,735 | 1,806 |
+| Multiple solutions (empty grid) | 2 (cap reached) | 513 | 85 | 4 |
+
+The exact benchmark inputs are included here so the report can be read
+without opening a separate file. Each row below is one Sudoku row; `0` is
+blank.
+
+| Row | Easy | Medium | Hard | Expert | AI Escargot | Multiple solutions |
+|---:|---|---|---|---|---|---|
+| 1 | `530070000` | `000260701` | `000000000` | `000000010` | `100007090` | `000000000` |
+| 2 | `600195000` | `680070090` | `000003085` | `400000000` | `030020008` | `000000000` |
+| 3 | `098000060` | `190004500` | `001020000` | `020000000` | `009600500` | `000000000` |
+| 4 | `800060003` | `820100040` | `000507000` | `000050407` | `005300900` | `000000000` |
+| 5 | `400803001` | `004602900` | `004000100` | `008000300` | `010080002` | `000000000` |
+| 6 | `700020006` | `050003028` | `090000000` | `001090000` | `600004000` | `000000000` |
+| 7 | `060000280` | `009300074` | `500000073` | `300400200` | `300000010` | `000000000` |
+| 8 | `000419005` | `040050036` | `002010000` | `050100000` | `040000007` | `000000000` |
+| 9 | `000080079` | `703018000` | `000040009` | `000806000` | `007000300` | `000000000` |
+
+The N-Queens benchmark uses the same DLX engine and reports these known
+solution counts:
+
+| Board size N | Solutions | Time (us) |
+|---:|---:|---:|
+| 4 | 2 | 20 |
+| 8 | 92 | 231 |
+| 10 | 724 | 2,777 |
+| 12 | 14,200 | 55,225 |
+
+One N=8 placement, in one-based column numbers by row, is
+`1, 5, 8, 6, 3, 7, 2, 4`. More benchmark notes are available in
+[tests/benchmarks.md](../tests/benchmarks.md).
+
+### 7.2 Edge-case test table
+
+| Case | Input | Expected result | Test evidence |
+|---|---|---|---|
+| Empty Sudoku grid | 81 dots for parsing; 81 zeroes for solving | Valid input; with `maxSolutions=2`, find two solutions and stop | `testSudoku` checks dotted parsing; benchmark asserts valid input and at least one solution, and output records two |
+| Duplicate clues | First Sudoku row begins `55` | Reject before exact-cover search and return an error | `testSudoku` checks invalid status and non-empty error |
+| Invalid character | 81-character puzzle begins with `x` | Reject malformed input | `testSudoku` checks invalid status |
+| Wrong input length | `"123"` | Reject with a length error | `testSudoku` checks invalid status and non-empty error |
+| Exact-cover rollback | Knuth 6 x 7 matrix, first branch uses R2 | Restore the matrix and find `{R1, R4, R5}` | Core unit test compares the one solution |
+| N-Queens with no solution | N=3 | Zero solutions and no sample placement | `testNQueens` checks both conditions |
+| Smallest positive N-Queens board | N=1 | One solution at column 0 | `testNQueens` checks count and sample placement |
+
+The empty Sudoku grid is valid but has many completions; it is not the same
+as a zero-length malformed string. Further edge-case notes are in
+[tests/edge_cases.md](../tests/edge_cases.md).
 
 ## 8. Test evidence
 
@@ -200,8 +301,7 @@ The test harness in [`Test.cpp`](../tests/Test.cpp) checks:
 
 The final MSVC C++17 build was compiled with `/W4`; the executable reported
 `All unit tests passed.` The run also produced six Sudoku benchmark entries
-and the expected N-Queens counts. Runtime samples are recorded in
-[benchmarks.md](../tests/benchmarks.md); they are machine-dependent.
+and the expected N-Queens counts shown above.
 
 ## 9. Oral/live-defense preparation
 

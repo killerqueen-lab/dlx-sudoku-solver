@@ -3,6 +3,8 @@
 C++17 implementation of Algorithm X with Dancing Links, plus Sudoku 9x9 and
 N-Queens examples.
 
+[GitHub repository](https://github.com/killerqueen-lab/dlx-sudoku-solver)
+
 [Week 1 project report](docs/report_week1.md)
 
 ## Build and run (Visual Studio / MSVC)
