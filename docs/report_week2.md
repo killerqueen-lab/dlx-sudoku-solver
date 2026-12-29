@@ -1,9 +1,9 @@
 # Week 2 Report: Experimental Evaluation and Project Updates
 
+**GitHub repository:** [killerqueen-lab/dlx-sudoku-solver](https://github.com/killerqueen-lab/dlx-sudoku-solver)
+
 **Date:** 2026-12-30
 
-This is the ongoing report for changes in Week 2. Append future project
-updates here until instructed otherwise.
 
 ## Reported work
 
