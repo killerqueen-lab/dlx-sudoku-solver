@@ -8,6 +8,7 @@
                     "/EHsc",
                     "/nologo",
                     "/std:c++17",
+                    "/W4",
                     "/Fo${workspaceFolder}\\build\\",
                     "/Fe${workspaceFolder}\\build\\dlx_sudoku.exe",
                     "${workspaceFolder}\\src\\main.cpp",

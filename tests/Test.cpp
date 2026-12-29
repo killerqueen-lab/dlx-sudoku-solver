@@ -137,13 +137,29 @@ void benchmarkSudoku() {
         }
         cout << '\n';
     }
+
+    const string conflictingPuzzle =
+        "550000000"
+        "000000000"
+        "000000000"
+        "000000000"
+        "000000000"
+        "000000000"
+        "000000000"
+        "000000000"
+        "000000000";
+    const SudokuResult conflicting = solver.solve(conflictingPuzzle, 2);
+    require(!conflicting.validInput && conflicting.solutionsFound == 0 &&
+        !conflicting.error.empty(),
+        "Conflicting Sudoku clues should be rejected before search.");
+    cout << "  Conflicting clues: rejected before search (" << conflicting.error << ")\n";
 }
 
 void benchmarkNQueens() {
     const NQueensSolver solver;
     cout << "\nN-Queens benchmarks\n";
     const vector<pair<int, size_t>> expectedCounts = {
-        {4, 2}, {8, 92}, {10, 724}, {12, 14200}
+        {4, 2}, {8, 92}, {10, 724}, {12, 14200}, {14, 365596}
     };
     for (const auto& expected : expectedCounts) {
         const int size = expected.first;

@@ -211,17 +211,17 @@ matrix.
 | Sudoku exact-cover model | Implemented using 729 canonical `(cell,digit)` candidates and the 324 cell/row-digit/column-digit/box-digit constraints. Clue-incompatible candidates are omitted for each puzzle. |
 | DLX linked structure and cover/uncover | Implemented in the core with circular row/column links, size counts, reversible pointer updates, and primary/secondary headers. |
 | Algorithm X solution search | Implemented recursively using the smallest active primary column; supports a maximum solution count. |
-| At least five puzzles and performance statistics | Six Sudoku inputs are benchmarked. Results are tabulated below with solutions, time, guesses, and backtracks. |
+| At least five puzzles and performance statistics | Six solvable Sudoku inputs and one contradictory-clues input are benchmarked. Results are tabulated below with solutions, time, guesses, and backtracks where search occurs. |
 | Step-by-step covering explanation | Explained above and demonstrated in the hand-trace tables in this report. |
 | Complexity discussion | Included above, distinguishing O(1) pointer changes from O(q) traversal of affected nodes and exponential worst-case search. |
 | Hand-traceable example | Knuth's 6 x 7 matrix is hand-traced and compared to the unit test's `{R1, R4, R5}` result. |
 | Large-scale input | AI Escargot is solved with measured time and search counters. |
-| Edge cases | All-empty multi-solution grid, duplicate clues, invalid character, wrong-length handling, and N=3 unsatisfiable N-Queens are tabulated below. |
-| N-Queens bonus | Implemented with the same DLX core and secondary diagonal constraints; counts are benchmarked for N=4, 8, 10, and 12. |
+| Edge cases | All-empty multi-solution grid, contradictory clues, invalid character, wrong-length handling, and N=3 unsatisfiable N-Queens are tabulated below. |
+| N-Queens bonus | Implemented with the same DLX core and secondary diagonal constraints; counts are benchmarked for N=4, 8, 10, 12, and 14. |
 | Source and build/run instructions | Source is split under `src/`; the VS Code MSVC task builds into `build\`. See the root [README](../README.md). |
 
-The written AI usage log is intentionally not included in this report or
-repository changes, as it is to be completed separately.
+The written AI usage log is provided in
+[`docs/ai_usage_log.md`](ai_usage_log.md).
 
 ### 7.1 Sudoku benchmark data and results
 
@@ -239,9 +239,11 @@ stopped at the cap. Timings below were measured on the MSVC C++17 build on
 | AI Escargot | 1 (unique) | 613 | 1,735 | 1,806 |
 | Multiple solutions (empty grid) | 2 (cap reached) | 513 | 85 | 4 |
 
-The exact benchmark inputs are included here so the report can be read
+The six solving benchmark inputs are included here so the report can be read
 without opening a separate file. Each row below is one Sudoku row; `0` is
-blank.
+blank. The separate contradictory-clues case is documented in
+[`tests/benchmarks.md`](../tests/benchmarks.md); it is rejected during input
+validation and has no search timing or counters.
 
 | Row | Easy | Medium | Hard | Expert | AI Escargot | Multiple solutions |
 |---:|---|---|---|---|---|---|
@@ -264,6 +266,7 @@ solution counts:
 | 8 | 92 | 231 |
 | 10 | 724 | 2,777 |
 | 12 | 14,200 | 55,225 |
+| 14 | 365,596 | Not measured in this environment |
 
 One N=8 placement, in one-based column numbers by row, is
 `1, 5, 8, 6, 3, 7, 2, 4`. More benchmark notes are available in
@@ -274,7 +277,7 @@ One N=8 placement, in one-based column numbers by row, is
 | Case | Input | Expected result | Test evidence |
 |---|---|---|---|
 | Empty Sudoku grid | 81 dots for parsing; 81 zeroes for solving | Valid input; with `maxSolutions=2`, find two solutions and stop | `testSudoku` checks dotted parsing; benchmark asserts valid input and at least one solution, and output records two |
-| Duplicate clues | First Sudoku row begins `55` | Reject before exact-cover search and return an error | `testSudoku` checks invalid status and non-empty error |
+| Conflicting clues | First Sudoku row begins `55` | Reject before exact-cover search and return an error | `testSudoku` and the Sudoku benchmark check invalid status and non-empty error |
 | Invalid character | 81-character puzzle begins with `x` | Reject malformed input | `testSudoku` checks invalid status |
 | Wrong input length | `"123"` | Reject with a length error | `testSudoku` checks invalid status and non-empty error |
 | Exact-cover rollback | Knuth 6 x 7 matrix, first branch uses R2 | Restore the matrix and find `{R1, R4, R5}` | Core unit test compares the one solution |
@@ -296,12 +299,15 @@ The test harness in [`Test.cpp`](../tests/Test.cpp) checks:
 - decoded Sudoku output satisfies all Sudoku constraints;
 - duplicate clues, invalid characters, and wrong-length input are rejected;
 - N=4 has two N-Queens solutions and N=3 has none; and
-- benchmark N-Queens counts match 2, 92, 724, and 14,200 for N=4, 8, 10,
-  and 12 respectively.
+- benchmark N-Queens counts match 2, 92, 724, 14,200, and 365,596 for
+  N=4, 8, 10, 12, and 14 respectively.
 
-The final MSVC C++17 build was compiled with `/W4`; the executable reported
-`All unit tests passed.` The run also produced six Sudoku benchmark entries
-and the expected N-Queens counts shown above.
+The earlier MSVC C++17 baseline build reported `All unit tests passed.` and
+produced the six original Sudoku benchmark entries and N-Queens counts through
+N=12. This revision adds the contradictory-clues check and N=14 count check,
+but could not be rebuilt in the current environment because `cl.exe` is not
+installed. Run the VS Code build task and executable before submission to
+verify the new cases and record the N=14 elapsed time.
 
 ## 9. Oral/live-defense preparation
 
