@@ -1,0 +1,25 @@
+﻿All unit tests passed.
+
+Sudoku benchmarks (uniqueness check, maxSolutions=2)
+  Easy: 1 solution(s), 327 us, 81 guesses, 81 backtracks (unique)
+  Medium: 1 solution(s), 308 us, 81 guesses, 81 backtracks (unique)
+  Hard: 1 solution(s), 382 us, 81 guesses, 81 backtracks (unique)
+  Expert: 1 solution(s), 384 us, 81 guesses, 81 backtracks (unique)
+  AI Escargot: 1 solution(s), 616 us, 1735 guesses, 1806 backtracks (unique)
+  Multiple solutions: 2 solution(s), 465 us, 85 guesses, 4 backtracks (multiple)
+  Sparse A: 1 solution(s), 188 us, 81 guesses, 81 backtracks (unique)
+  Sparse B: 1 solution(s), 183 us, 81 guesses, 81 backtracks (unique)
+  Conflicting clues: rejected before search (Sudoku clues contain a duplicate in a row, column, or 3x3 box.)
+
+N-Queens benchmarks
+  N=4: 2 solution(s), 18 us
+  N=8: 92 solution(s), 206 us
+  One N=8 solution (column for each row): 1 5 8 6 3 7 2 4 
+  N=10: 724 solution(s), 2406 us
+  N=12: 14200 solution(s), 49463 us
+  N=14: 365596 solution(s), 1335697 us
+  N=16: 14772512 solution(s), 68723847 us
+
+Extended N-Queens benchmark
+  N=18: 666090624 solution(s), 3177767336 us
+

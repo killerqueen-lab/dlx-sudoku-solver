@@ -109,15 +109,35 @@ ColumnNode* DLXMatrix::chooseColumn() const {
 vector<vector<int>> DLXMatrix::solve(int maxSolutions) {
     solutions.clear();
     currentSolution.clear();
+    solutionCount = 0;
     stats = SolveStats{};
 
-    search(maxSolutions);
+    search(maxSolutions, true);
     return solutions;
 }
 
-void DLXMatrix::search(int maxSolutions) {
+SolveSummary DLXMatrix::solveSummary(int maxSolutions) {
+    solutions.clear();
+    currentSolution.clear();
+    solutionCount = 0;
+    stats = SolveStats{};
+
+    search(maxSolutions, false);
+    SolveSummary summary;
+    summary.solutionsFound = solutionCount;
+    if (!solutions.empty()) {
+        summary.firstSolution = solutions.front();
+    }
+    summary.stats = stats;
+    return summary;
+}
+
+void DLXMatrix::search(int maxSolutions, bool retainAllSolutions) {
     if (root.R == &root) {
-        solutions.push_back(currentSolution);
+        ++solutionCount;
+        if (retainAllSolutions || solutions.empty()) {
+            solutions.push_back(currentSolution);
+        }
         return;
     }
 
@@ -137,14 +157,14 @@ void DLXMatrix::search(int maxSolutions) {
             cover(j->C);
         }
 
-        search(maxSolutions);
+        search(maxSolutions, retainAllSolutions);
 
         currentSolution.pop_back();
         for (Node* j = r->L; j != r; j = j->L) {
             uncover(j->C);
         }
 
-        if (maxSolutions > 0 && static_cast<int>(solutions.size()) >= maxSolutions) {
+        if (maxSolutions > 0 && solutionCount >= static_cast<size_t>(maxSolutions)) {
             break;
         }
         stats.backtracks++;

@@ -35,14 +35,14 @@ NQueensResult NQueensSolver::solve(int boardSize) const {
         }
     }
 
-    const vector<vector<int>> solutions = matrix.solve(0);
+    const SolveSummary summary = matrix.solveSummary();
     NQueensResult result;
     result.boardSize = boardSize;
-    result.solutionsFound = solutions.size();
-    result.stats = matrix.getStats();
-    if (!solutions.empty()) {
+    result.solutionsFound = summary.solutionsFound;
+    result.stats = summary.stats;
+    if (!summary.firstSolution.empty()) {
         result.sampleColumnsByRow.assign(boardSize, -1);
-        for (int rowID : solutions.front()) {
+        for (int rowID : summary.firstSolution) {
             const int row = rowID / boardSize;
             const int column = rowID % boardSize;
             result.sampleColumnsByRow[row] = column;

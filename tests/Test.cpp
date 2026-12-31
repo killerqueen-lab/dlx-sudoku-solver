@@ -112,7 +112,9 @@ void benchmarkSudoku() {
         {"Hard", "000000000000003085001020000000507000004000100090000000500000073002010000000040009"},
         {"Expert", "000000010400000000020000000000050407008000300001090000300400200050100000000806000"},
         {"AI Escargot", "100007090030020008009600500005300900010080002600004000300000010040000007007000300"},
-        {"Multiple solutions", "000000000000000000000000000000000000000000000000000000000000000000000000000000000"}
+        {"Multiple solutions", "000000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"Sparse A", "000000000672195348198342567859761423426853791000000000961537284287419635345286179"},
+        {"Sparse B", "534078910670195308108342067059760423426803791713024850960537204207419035045280179"}
     };
     const SudokuSolver solver;
 
@@ -121,6 +123,10 @@ void benchmarkSudoku() {
         const SudokuResult result = solver.solve(puzzle.second, 2);
         require(result.validInput, puzzle.first + " benchmark input is invalid: " + result.error);
         require(result.solutionsFound > 0, puzzle.first + " benchmark puzzle has no solution.");
+        if (puzzle.first == "Sparse A" || puzzle.first == "Sparse B") {
+            require(result.solutionsFound == 1 && result.isUnique,
+                puzzle.first + " benchmark puzzle should have one solution.");
+        }
         cout << "  " << puzzle.first << ": ";
         cout << result.solutionsFound << " solution(s), "
              << result.elapsedMicroseconds << " us, "
@@ -159,7 +165,8 @@ void benchmarkNQueens() {
     const NQueensSolver solver;
     cout << "\nN-Queens benchmarks\n";
     const vector<pair<int, size_t>> expectedCounts = {
-        {4, 2}, {8, 92}, {10, 724}, {12, 14200}, {14, 365596}
+        {4, 2}, {8, 92}, {10, 724}, {12, 14200}, {14, 365596},
+        {16, 14772512}
     };
     for (const auto& expected : expectedCounts) {
         const int size = expected.first;
@@ -177,6 +184,15 @@ void benchmarkNQueens() {
         }
     }
 }
+
+void benchmarkNQueens18() {
+    const NQueensSolver solver;
+    const NQueensResult result = solver.solve(18);
+    require(result.solutionsFound == 666090624,
+        "Unexpected N-Queens solution count for N=18.");
+    cout << "  N=18: " << result.solutionsFound
+         << " solution(s), " << result.elapsedMicroseconds << " us\n";
+}
 }
 
 void runUnitTests() {
@@ -186,7 +202,11 @@ void runUnitTests() {
     cout << "All unit tests passed.\n";
 }
 
-void runBenchmarks() {
+void runBenchmarks(bool includeNQueens18) {
     benchmarkSudoku();
     benchmarkNQueens();
+    if (includeNQueens18) {
+        cout << "\nExtended N-Queens benchmark\n";
+        benchmarkNQueens18();
+    }
 }

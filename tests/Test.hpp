@@ -1,4 +1,4 @@
 #pragma once
 
 void runUnitTests();
-void runBenchmarks();
+void runBenchmarks(bool includeNQueens18 = false);
