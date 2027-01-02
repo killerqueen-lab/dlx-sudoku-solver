@@ -11,6 +11,8 @@ N-Queens examples.
 
 [Week 3 project report](docs/report_week3.md)
 
+[Week 4 final report](docs/report_week4.md)
+
 [AI usage log](docs/ai_usage_log.md)
 
 ## Build and run (Visual Studio / MSVC)

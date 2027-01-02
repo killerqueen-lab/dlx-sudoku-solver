@@ -1,6 +1,6 @@
 # AI Usage Log
 
-## Session record
+## Session records
 
 - **Date:** 2026-12-30
 - **Tool:** AI assistant using Copilot SDK in VS Code
@@ -29,3 +29,13 @@ contradictory Sudoku was rejected and N=14 had 365,596 solutions in
 The student should review the implementation, experimental output, and this
 log before submission, and follow any course-specific requirements for
 disclosing AI assistance or submitting the log.
+
+## Copilot Fusion session
+
+- **Date:** 2027-01-02
+- **Tool:** Copilot Fusion
+- **Work performed:** Added the Sparse A and Sparse B Sudoku benchmark inputs
+  and checked each for a unique solution using the existing two-solution cap.
+
+The resulting inputs and uniqueness results are documented in the Week 3
+report and benchmark table.
